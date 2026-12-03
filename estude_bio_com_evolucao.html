@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estude Bio — Vírus e Reino Vegetal</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#667085;--primary:#5267d8;--primary2:#4053bd;--line:#e6eaf2;--good:#168653;--bad:#c43d4b;--soft:#eef1ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#202d68,#5267d8);color:white;padding:34px 20px 56px}
+.hero{max-width:980px;margin:auto}.eyebrow{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;opacity:.8;font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.08;margin:10px 0}.hero p{max-width:650px;color:#e1e6ff;margin:12px 0 0}
+main{max-width:980px;margin:-28px auto 60px;padding:0 18px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 35px #25315a0c;margin-bottom:18px}
+.topline{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.tabs{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:11px;padding:11px 16px;font-weight:700;transition:.15s}
+.tab{background:#f0f2f8;color:#48516a}.tab.active{background:var(--primary);color:#fff}
+.primary{background:var(--primary);color:#fff}.primary:hover{background:var(--primary2)}.secondary{background:#eef0f6;color:#36405a}.small{padding:8px 12px;font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{background:#f7f8fc;border-radius:12px;padding:12px}.stat strong{display:block;font-size:1.35rem}.stat span{font-size:.82rem;color:var(--muted)}
+.progress{height:9px;background:#e9ecf4;border-radius:20px;overflow:hidden;margin-top:14px}.bar{height:100%;background:var(--primary);width:0%;transition:width .25s}
+.question-head{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem}.question{font-size:1.25rem;line-height:1.35;margin:18px 0}
+.options{display:grid;gap:10px}.option{width:100%;text-align:left;background:#f7f8fc;border:1.5px solid var(--line);color:var(--ink);padding:14px 15px;border-radius:12px;font-weight:550}.option:hover:not(:disabled){border-color:#9ba7f0;background:#f2f4ff}.option.correct{border-color:#66bd91;background:#eaf8f0;color:#126b42}.option.wrong{border-color:#e28b94;background:#fff0f1;color:#a52c3a}.option:disabled{cursor:default}
+.feedback{margin-top:15px;padding:14px;border-radius:12px;display:none}.feedback.show{display:block}.feedback.good{background:#eaf8f0;color:#126b42}.feedback.bad{background:#fff0f1;color:#a52c3a}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}.hidden{display:none!important}
+h2{margin:0 0 12px;font-size:1.35rem}.muted{color:var(--muted)}.study-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.study-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}.study-card h3{margin:0 0 8px}.study-card ul{padding-left:20px;margin:8px 0}.study-card li{margin:5px 0}
+.result{text-align:center;padding:20px 10px}.result .score{font-size:3rem;font-weight:800;color:var(--primary);line-height:1.2}.pill{display:inline-block;background:var(--soft);color:#4053bd;border-radius:30px;padding:5px 10px;font-size:.8rem;font-weight:700}
+.review-item{padding:14px 0;border-bottom:1px solid var(--line)}.review-item:last-child{border:0}.review-item strong{display:block}.review-item small{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
+@media(max-width:650px){.stats{grid-template-columns:1fr 1fr 1fr}.study-grid{grid-template-columns:1fr}.panel{padding:17px}.question{font-size:1.13rem}}
+</style>
+</head>
+<body>
+<header><div class="hero"><div class="eyebrow">Biologia • revisão interativa</div><h1>Estude Bio</h1><p>Treine Evolução, Virologia e Botânica com questões, correção imediata e explicações. Faça no seu ritmo e acompanhe sua pontuação.</p></div></header>
+<main>
+<section class="panel">
+ <div class="topline"><div><span class="pill">SEU TREINO</span><h2 style="margin-top:8px">Escolha o conteúdo</h2></div><div class="tabs"><button class="tab active" data-mode="all">Tudo</button><button class="tab" data-mode="virus">Virologia</button><button class="tab" data-mode="plants">Botânica</button><button class="tab" data-mode="evolution">Evolução</button></div></div>
+ <div class="stats"><div class="stat"><strong id="total">20</strong><span>questões no treino</span></div><div class="stat"><strong id="done">0</strong><span>respondidas</span></div><div class="stat"><strong id="hits">0</strong><span>acertos</span></div></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+</section>
+<section class="panel" id="quiz">
+ <div class="question-head"><span id="category">VIROLOGIA</span><span id="counter">Questão 1 de 20</span></div>
+ <h2 class="question" id="prompt"></h2>
+ <div class="options" id="options"></div>
+ <div class="feedback" id="feedback" aria-live="polite"></div>
+ <div class="actions"><button class="secondary" id="restart">Recomeçar</button><button class="primary" id="next" disabled>Próxima questão →</button></div>
+</section>
+<section class="panel hidden" id="finish"><div class="result"><span class="pill">TREINO CONCLUÍDO</span><h2 style="margin-top:12px">Mandou bem! Veja seu resultado</h2><div class="score" id="finalScore">0/20</div><p class="muted" id="message"></p><button class="primary" id="again">Estudar novamente</button></div><div id="review"></div></section>
+<section class="panel"><h2>🧬 Resumo de Evolução e Biologia Celular</h2>
+<div class="study-grid">
+ <article class="study-card"><h3>1. Evolução</h3><ul>
+ <li><b>Fixismo:</b> seres vivos não mudam; foram criados assim.</li>
+ <li><b>Lamarck:</b> uso e desuso + herança dos caracteres adquiridos.</li>
+ <li><b>Darwin:</b> seleção natural; o ambiente favorece características adaptativas.</li>
+ <li><b>Teoria sintética:</b> evolução explicada com genética, incluindo mutação e recombinação.</li>
+ <li><b>Hardy-Weinberg:</b> p + q = 1; p² + 2pq + q² = 1.</li>
+ </ul></article>
+ <article class="study-card"><h3>2. Fatores evolutivos</h3><ul>
+ <li><b>Mutação:</b> alteração no DNA.</li><li><b>Recombinação:</b> novas combinações de genes.</li>
+ <li><b>Seleção natural:</b> maior sucesso reprodutivo de indivíduos com características favoráveis.</li>
+ <li><b>Deriva genética:</b> mudanças ao acaso, especialmente em populações pequenas.</li>
+ <li><b>Migração:</b> entrada ou saída de genes.</li><li><b>Isolamento:</b> separação de populações, por exemplo por rios e montanhas.</li>
+ </ul></article>
+ <article class="study-card"><h3>3. Provas da evolução</h3><ul>
+ <li><b>Fósseis:</b> restos ou vestígios de seres antigos.</li>
+ <li><b>Homólogos:</b> mesma origem, funções diferentes.</li>
+ <li><b>Análogos:</b> mesma função, origem diferente.</li>
+ <li><b>Vestigiais:</b> estruturas remanescentes, como apêndice e cóccix.</li>
+ <li><b>DNA parecido:</b> pode indicar parentesco evolutivo próximo.</li>
+ </ul></article>
+ <article class="study-card"><h3>4. Classificação dos seres vivos</h3><ul>
+ <li>Reino → Filo → Classe → Ordem → Família → Gênero → Espécie.</li>
+ <li>Nome científico: duas palavras, em itálico ou sublinhadas. Ex.: <i>Homo sapiens</i>.</li>
+ <li>Conceito biológico apresentado: mesma espécie cruza e gera descendentes férteis.</li>
+ <li>Cinco reinos do resumo: Monera, Protista, Fungi, Plantae e Animalia.</li>
+ </ul></article>
+ <article class="study-card"><h3>5. Bactérias e outros grupos</h3><ul>
+ <li><b>Bactérias:</b> procariontes; divisão por fissão binária.</li>
+ <li><b>Fungos:</b> bolores e cogumelos; parede celular de quitina.</li>
+ <li><b>Plantas:</b> fotossíntese e parede celular de celulose.</li>
+ <li><b>Animais:</b> heterotróficos e sem parede celular.</li>
+ </ul></article>
+ <article class="study-card"><h3>6. Célula: estruturas e funções</h3><ul>
+ <li><b>Membrana plasmática:</b> controla entrada e saída.</li><li><b>Citoplasma:</b> meio onde ficam as organelas.</li>
+ <li><b>Núcleo:</b> guarda o DNA.</li><li><b>Mitocôndria:</b> respiração celular.</li>
+ <li><b>Ribossomo:</b> síntese de proteínas.</li><li><b>Retículo rugoso:</b> proteínas; <b>liso:</b> lipídios.</li>
+ <li><b>Golgi:</b> modifica e empacota; <b>lisossomo:</b> digestão intracelular.</li>
+ <li><b>Vacúolo:</b> armazenamento; <b>cloroplasto:</b> fotossíntese.</li>
+ <li><b>Parede celular:</b> proteção em plantas.</li>
+ </ul></article>
+</div></section>
+<section class="panel"><h2>Resumo rápido para revisar</h2><div class="study-grid">
+ <article class="study-card"><h3>🦠 Virologia</h3><ul><li>Vírus são acelulares e parasitas intracelulares obrigatórios.</li><li>Possuem DNA <em>ou</em> RNA, capsídeo e, em alguns casos, envelope.</li><li>Proteínas virais reconhecem receptores específicos da célula.</li><li><b>Lítico:</b> produz vírus e rompe a célula.</li><li><b>Lisogênico:</b> DNA viral integra-se ao DNA hospedeiro e pode ficar inativo.</li></ul></article>
+ <article class="study-card"><h3>🌿 Botânica</h3><ul><li><b>Briófitas:</b> avasculares, pequenas e dependentes da água.</li><li><b>Pteridófitas:</b> vasculares, sem sementes e dependentes da água.</li><li><b>Gimnospermas:</b> vasculares, sementes nuas e independência da água para fecundação.</li><li><b>Angiospermas:</b> flores e frutos; frutos ajudam na dispersão das sementes.</li></ul></article>
+</div></section>
+</main><footer>Feito para praticar • As questões podem ser refeitas quantas vezes quiser.</footer>
+<script>
+const questions=[
+{m:"virus",q:"Por que os vírus são chamados de parasitas intracelulares obrigatórios?",a:["Porque vivem apenas na água","Porque só conseguem se reproduzir dentro de uma célula hospedeira","Porque possuem muitas células","Porque produzem seu próprio alimento"],c:1,e:"Eles não têm metabolismo próprio suficiente para se reproduzir; dependem da estrutura e da maquinaria de uma célula hospedeira."},
+{m:"virus",q:"Qual alternativa descreve corretamente a organização básica de um vírus?",a:["Membrana, citoplasma e núcleo","Parede celular e cloroplastos","Material genético (DNA ou RNA) envolvido por capsídeo","Apenas proteínas, sem material genético"],c:2,e:"O genoma viral é DNA ou RNA e fica protegido por um capsídeo proteico. Alguns vírus também possuem envelope."},
+{m:"virus",q:"Um vírus pode apresentar:",a:["DNA e RNA sempre juntos como genoma","DNA ou RNA como material genético","Somente DNA","Somente RNA"],c:1,e:"De modo geral, cada tipo de vírus possui DNA ou RNA como material genético."},
+{m:"virus",q:"O que é o capsídeo?",a:["Uma capa proteica que envolve o material genético","A célula que o vírus infecta","O material usado para produzir energia","Uma estrutura exclusiva de bactérias"],c:0,e:"O capsídeo é o revestimento de proteínas que protege o material genético viral."},
+{m:"virus",q:"O que determina quais células um vírus consegue infectar?",a:["A cor da célula","A temperatura do ambiente apenas","O encaixe entre proteínas virais e receptores celulares específicos","O tamanho do núcleo"],c:2,e:"A infecção depende do reconhecimento específico entre proteínas da superfície viral e receptores da célula."},
+{m:"virus",q:"No ciclo lítico, o que acontece com a célula hospedeira?",a:["Ela se transforma em uma planta","Seu DNA nunca é afetado","Ela permanece sempre intacta","Ela sofre lise, liberando novos vírus"],c:3,e:"No ciclo lítico, novos vírus são produzidos e a célula geralmente se rompe (lise), liberando-os."},
+{m:"virus",q:"No ciclo lisogênico, o material genético viral:",a:["É imediatamente eliminado","Integra-se ao DNA da célula e pode permanecer inativo","Vira uma parede celular","É convertido em clorofila"],c:1,e:"No ciclo lisogênico, o material genético viral integra-se ao DNA hospedeiro e pode ficar latente antes de seguir para o ciclo lítico."},
+{m:"virus",q:"Qual é a sequência geral mais adequada da replicação viral?",a:["Liberação, adesão, digestão e fotossíntese","Adesão, penetração, síntese/replicação, montagem e liberação","Mitose, meiose e fecundação","Montagem, adesão, respiração e brotamento de folhas"],c:1,e:"Primeiro ocorre a adesão, depois a entrada ou injeção do material genético, síntese e replicação, montagem e liberação."},
+{m:"virus",q:"Por que muitos autores não consideram os vírus seres vivos?",a:["Porque não possuem material genético","Porque são sempre visíveis a olho nu","Porque são acelulares e não têm metabolismo próprio","Porque todos possuem envelope"],c:2,e:"A ausência de organização celular e de metabolismo próprio é uma das razões para essa discussão."},
+{m:"virus",q:"Qual afirmação sobre o envelope viral está correta?",a:["Todos os vírus possuem envelope","É uma camada externa lipoproteica presente em alguns vírus","Substitui o material genético","É formado por celulose"],c:1,e:"Alguns vírus possuem um envelope lipoproteico externo; outros não são envelopados."},
+{m:"plants",q:"Qual grupo vegetal é avascular?",a:["Briófitas","Pteridófitas","Gimnospermas","Angiospermas"],c:0,e:"Briófitas não possuem vasos condutores de seiva; por isso geralmente têm pequeno porte."},
+{m:"plants",q:"Como ocorre principalmente o transporte de água e nutrientes nas briófitas?",a:["Por vasos lenhosos","Por sementes","Por difusão, de célula para célula","Por frutos"],c:2,e:"Como não têm vasos condutores, o transporte ocorre por difusão e deslocamentos de célula para célula."},
+{m:"plants",q:"Qual característica é comum às briófitas e pteridófitas?",a:["Possuem frutos","Produzem sementes","Possuem flores","Não possuem sementes e dependem da água para a fecundação"],c:3,e:"Ambos são grupos sem sementes e a fecundação depende da água."},
+{m:"plants",q:"As samambaias pertencem a qual grupo?",a:["Briófitas","Pteridófitas","Gimnospermas","Angiospermas"],c:1,e:"Samambaias são pteridófitas: possuem vasos condutores, mas não produzem sementes."},
+{m:"plants",q:"Qual foi uma inovação importante das pteridófitas em relação às briófitas?",a:["O surgimento de frutos","O surgimento de flores","O surgimento de vasos condutores","O surgimento de sementes"],c:2,e:"Pteridófitas são vasculares, com vasos que transportam seiva e permitem maior porte."},
+{m:"plants",q:"O que significa dizer que as gimnospermas possuem sementes nuas?",a:["As sementes não são protegidas por frutos","As sementes não possuem embrião","As sementes ficam dentro de flores coloridas","As sementes não têm revestimento algum"],c:0,e:"Nas gimnospermas, as sementes não ficam dentro de frutos. O pinhão é um exemplo."},
+{m:"plants",q:"Qual grupo foi o primeiro a apresentar sementes?",a:["Briófitas","Pteridófitas","Angiospermas","Gimnospermas"],c:3,e:"As gimnospermas foram o primeiro grupo vegetal a produzir sementes."},
+{m:"plants",q:"Qual característica diferencia as angiospermas dos demais grupos citados?",a:["Ausência de vasos condutores","Presença de flores e frutos","Dependência de água para a fecundação","Ausência de sementes"],c:1,e:"Angiospermas são plantas com flores e frutos; suas sementes ficam protegidas no fruto."},
+{m:"plants",q:"Qual é uma vantagem evolutiva importante dos frutos?",a:["Impedir a dispersão das sementes","Substituir a fotossíntese","Aumentar a eficiência da dispersão das sementes","Eliminar a necessidade de água para a planta"],c:2,e:"Frutos podem atrair animais ou usar outros mecanismos para transportar e dispersar sementes."},
+{m:"plants",q:"Qual sequência representa corretamente a evolução dos grupos vegetais estudados?",a:["Angiospermas → briófitas → gimnospermas → pteridófitas","Briófitas → pteridófitas → gimnospermas → angiospermas","Pteridófitas → angiospermas → briófitas → gimnospermas","Gimnospermas → briófitas → angiospermas → pteridófitas"],c:1,e:"De forma simplificada: surgem as briófitas, depois plantas vasculares sem sementes, depois sementes nuas e, por fim, flores e frutos."},
+{m:"evolution",q:"O que defendia o Fixismo?",a:["Que os seres vivos mudam continuamente","Que as espécies não mudam e foram criadas como são","Que só os mais fortes sobrevivem","Que os órgãos mudam pelo uso"],c:1,e:"Segundo o Fixismo, os seres vivos não mudam: foram criados da forma como existem."},
+{m:"evolution",q:"Qual ideia está associada à teoria de Lamarck?",a:["Uso e desuso e herança dos caracteres adquiridos","Seleção natural e mutação","Deriva genética","Isolamento geográfico"],c:0,e:"Lamarck defendia que o uso ou desuso modificaria estruturas e que características adquiridas seriam herdadas."},
+{m:"evolution",q:"Qual é a ideia central da seleção natural de Darwin?",a:["Os indivíduos mudam porque precisam","O ambiente favorece indivíduos com características hereditárias vantajosas","Todos os indivíduos sobrevivem igualmente","As espécies nunca apresentam variações"],c:1,e:"Para Darwin, já existem variações entre os indivíduos; aqueles com características mais favoráveis tendem a sobreviver e se reproduzir mais."},
+{m:"evolution",q:"O que diferencia, de forma resumida, Lamarck de Darwin?",a:["Lamarck propôs seleção natural; Darwin, uso e desuso","Lamarck dizia que o indivíduo muda por necessidade; Darwin destacou variações pré-existentes e seleção natural","Ambos defendiam que as espécies são imutáveis","Darwin negava a existência de variações"],c:1,e:"No resumo estudado: Lamarck — o organismo muda porque precisa; Darwin — já nascem variações e a seleção natural favorece algumas."},
+{m:"evolution",q:"A teoria sintética da evolução reúne principalmente:",a:["Fixismo e classificação","Uso e desuso e geração espontânea","Mutação, recombinação genética e seleção natural","Somente migração"],c:2,e:"A teoria sintética integra a seleção natural às explicações genéticas, incluindo mutação e recombinação."},
+{m:"evolution",q:"O que é mutação?",a:["Entrada e saída de indivíduos","Uma alteração no DNA que pode gerar nova característica","Mistura de genes dos pais na reprodução","Separação de populações por montanhas"],c:1,e:"Mutação é uma alteração no DNA e pode originar novas variantes genéticas."},
+{m:"evolution",q:"A recombinação genética está relacionada a:",a:["Mistura de genes herdados do pai e da mãe","Rompimento de uma célula por vírus","Mudança causada apenas pelo clima","Desaparecimento de todos os genes"],c:0,e:"A recombinação produz novas combinações de genes, reunindo material genético herdado dos progenitores."},
+{m:"evolution",q:"O que é deriva genética?",a:["Escolha consciente de características","Mudança na frequência dos genes por acaso, especialmente em populações pequenas","Entrada de genes por migração","Apenas seleção dos mais adaptados"],c:1,e:"A deriva genética altera frequências gênicas ao acaso e pode ter efeito maior em populações pequenas."},
+{m:"evolution",q:"Na evolução, migração pode provocar:",a:["Entrada ou saída de genes de uma população","Formação obrigatória de fósseis","Fim das mutações","Transformação de DNA em proteína"],c:0,e:"A migração de indivíduos pode levar genes para uma população ou retirá-los dela."},
+{m:"evolution",q:"O isolamento geográfico pode ocorrer quando:",a:["Uma população é separada por rios ou montanhas","Todos os indivíduos se reproduzem juntos","O DNA deixa de existir","Uma espécie passa a fazer fotossíntese"],c:0,e:"Barreiras geográficas, como rios e montanhas, podem separar populações e reduzir o fluxo gênico."},
+{m:"evolution",q:"O que representam os fósseis como prova da evolução?",a:["Restos ou vestígios de seres vivos antigos","Órgãos que não funcionam","Misturas de genes","Espécies que nunca existiram"],c:0,e:"Fósseis são restos ou vestígios de organismos do passado e ajudam a conhecer a história da vida."},
+{m:"evolution",q:"Órgãos homólogos apresentam:",a:["Mesma função e origem diferente","Mesma origem evolutiva, mesmo que tenham funções diferentes","Nenhuma relação evolutiva","Sempre o mesmo tamanho e função"],c:1,e:"Órgãos homólogos têm a mesma origem evolutiva, embora possam desempenhar funções diferentes, como braço humano e asa de morcego."},
+{m:"evolution",q:"Asas de borboleta e de passarinho são exemplo, no resumo, de órgãos:",a:["Homólogos","Vestigiais","Análogos","Reprodutivos"],c:2,e:"Órgãos análogos têm função semelhante, mas origem evolutiva diferente."},
+{m:"evolution",q:"O apêndice e o cóccix são citados como exemplos de órgãos:",a:["Análogos","Vestigiais","Homólogos apenas","Fotossintéticos"],c:1,e:"Órgãos vestigiais são estruturas remanescentes de ancestrais, como os exemplos citados no material."},
+{m:"evolution",q:"Qual é a ordem correta dos níveis de classificação biológica apresentada no material?",a:["Espécie, gênero, família, ordem, classe, filo, reino","Reino, filo, classe, ordem, família, gênero, espécie","Reino, classe, filo, espécie, gênero, família, ordem","Filo, reino, ordem, classe, espécie, família, gênero"],c:1,e:"A sequência é: Reino → Filo → Classe → Ordem → Família → Gênero → Espécie."},
+{m:"evolution",q:"Como é formado o nome científico de uma espécie, segundo o resumo?",a:["Por uma única palavra em português","Por duas palavras, geralmente em itálico ou sublinhadas","Pelo nome da família e da ordem","Por três números"],c:1,e:"O nome científico é binomial: duas palavras, como Homo sapiens ou Canis familiaris."},
+{m:"evolution",q:"Pelo conceito biológico apresentado, indivíduos da mesma espécie:",a:["Nunca podem cruzar","Cruzam e produzem descendentes férteis","Sempre pertencem a reinos diferentes","Precisam ser geneticamente idênticos"],c:1,e:"O resumo usa como critério indivíduos que cruzam e têm filhos férteis."},
+{m:"evolution",q:"Quais são os cinco reinos citados no material?",a:["Animalia, Plantae, Archaea, Vírus e Bacteria","Monera, Protista, Fungi, Plantae e Animalia","Fungi, Vírus, Plantae, Célula e Monera","Monera, Animalia, Vírus, Protista e Archaea"],c:1,e:"O esquema dos cinco reinos apresentado é: Monera, Protista, Fungi, Plantae e Animalia."},
+{m:"evolution",q:"Qual característica é atribuída às bactérias no resumo?",a:["São eucariontes e fazem meiose","São procariontes e dividem-se por fissão binária","Possuem núcleo organizado","Todas fazem fotossíntese"],c:1,e:"O material destaca que bactérias são procariontes e se dividem por fissão binária."},
+{m:"evolution",q:"A parede celular dos fungos é composta principalmente por:",a:["Celulose","Quitina","Amido","Gordura"],c:1,e:"O resumo destaca a quitina como componente da parede celular dos fungos."},
+{m:"evolution",q:"Qual organela realiza a respiração celular e está associada à produção de energia?",a:["Ribossomo","Lisossomo","Mitocôndria","Complexo de Golgi"],c:2,e:"A mitocôndria é relacionada à respiração celular e à produção de energia para a célula."},
+{m:"evolution",q:"Qual é a função dos ribossomos?",a:["Síntese de proteínas","Armazenamento de água","Digestão intracelular","Controle da entrada e saída da célula"],c:0,e:"Ribossomos são responsáveis pela síntese de proteínas."},
+{m:"evolution",q:"Qual estrutura controla a entrada e a saída de substâncias da célula?",a:["Parede celular","Membrana plasmática","Núcleo","Cloroplasto"],c:1,e:"A membrana plasmática regula a entrada e a saída de substâncias."},
+{m:"evolution",q:"Qual organela realiza a fotossíntese nas células vegetais?",a:["Mitocôndria","Lisossomo","Cloroplasto","Ribossomo"],c:2,e:"Os cloroplastos são as organelas relacionadas à fotossíntese."},
+{m:"evolution",q:"Qual grupo de plantas possui vasos condutores, mas não possui sementes?",a:["Briófitas","Pteridófitas","Gimnospermas","Angiospermas"],c:1,e:"Pteridófitas, como as samambaias, possuem vasos condutores e não produzem sementes."},
+{m:"evolution",q:"Qual associação entre grupo vegetal e característica está correta?",a:["Briófitas — flores e frutos","Gimnospermas — sementes nuas","Angiospermas — ausência de sementes","Pteridófitas — sem vasos condutores"],c:1,e:"Gimnospermas produzem sementes que não ficam protegidas por frutos."}
+
+];
+let mode="all",list=[],index=0,answers=[],locked=false;
+const $=id=>document.getElementById(id);
+function build(){list=questions.map((q,i)=>({...q,original:i})).filter(q=>mode==="all"||q.m===mode);index=0;answers=[];locked=false;$("quiz").classList.remove("hidden");$("finish").classList.add("hidden");$("total").textContent=list.length;$("done").textContent="0";$("hits").textContent="0";render()}
+function render(){const q=list[index];locked=false;$("category").textContent=q.m==="virus"?"🦠 VIROLOGIA":q.m==="plants"?"🌿 BOTÂNICA":"🧬 EVOLUÇÃO";$("counter").textContent=`Questão ${index+1} de ${list.length}`;$("prompt").textContent=q.q;$("options").innerHTML="";q.a.forEach((v,i)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+") "+v;b.onclick=()=>choose(i);$("options").appendChild(b)});$("feedback").className="feedback";$("feedback").textContent="";$("next").disabled=true;$("next").textContent=index===list.length-1?"Ver resultado":"Próxima questão →";updateStats()}
+function choose(n){if(locked)return;locked=true;const q=list[index],ok=n===q.c;answers[index]={choice:n,correct:ok};[...$("options").children].forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");else if(i===n)b.classList.add("wrong")});const f=$("feedback");f.className="feedback show "+(ok?"good":"bad");f.innerHTML=`<strong>${ok?"✓ Muito bem!":"✗ Ainda não!"}</strong><br>${q.e}`;$("next").disabled=false;updateStats()}
+function updateStats(){const done=answers.filter(Boolean).length,hits=answers.filter(a=>a&&a.correct).length;$("done").textContent=done;$("hits").textContent=hits;$("bar").style.width=(done/list.length*100)+"%"}
+$("next").onclick=()=>{if(!locked)return;if(index<list.length-1){index++;render()}else finish()};
+function finish(){ $("quiz").classList.add("hidden");$("finish").classList.remove("hidden");const hits=answers.filter(a=>a&&a.correct).length;$("finalScore").textContent=`${hits}/${list.length}`;const pct=hits/list.length;$("message").textContent=pct===1?"Perfeito! Você dominou este treino.":pct>=.7?"Ótimo resultado! Revise os pontos que errou e tente novamente.":pct>=.5?"Bom começo! Leia as explicações e faça mais uma rodada.":"Não desanime. Use o resumo e as explicações para reforçar o conteúdo."; $("review").innerHTML="<h2 style='margin-top:20px'>Revisão das respostas</h2>"+list.map((q,i)=>`<div class="review-item"><strong>${i+1}. ${q.q}</strong><small>${answers[i]?.correct?"Acertou":"Resposta correta: "+q.a[q.c]}</small><div class="muted">${q.e}</div></div>`).join("")}
+$("restart").onclick=build;$("again").onclick=build;
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");mode=b.dataset.mode;build()});
+build();
+</script>
+</body></html>
